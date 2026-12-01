@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vida em Darsburg</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column, a single year card like a page torn from a chronicle */
+:root{
+  --bg:#d9d6cc; --card:#ecebe4; --ink:#2a2824; --muted:#6d685d;
+  --line:#b9b4a6; --accent:#6e2a25; --win:#3f5b3a; --lose:#8a2f28; --die:#2a2824; --dieFg:#ecebe4;
+  --display:"IM Fell English", Georgia, serif;
+  --body:"Alegreya Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1b1a18; --card:#262421; --ink:#e3ddd0; --muted:#9a9384;
+  --line:#3d3a34; --accent:#c4766b; --win:#9bbf8f; --lose:#e08a7e; --die:#e3ddd0; --dieFg:#1b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1b1a18; --card:#262421; --ink:#e3ddd0; --muted:#9a9384;
+  --line:#3d3a34; --accent:#c4766b; --win:#9bbf8f; --lose:#e08a7e; --die:#e3ddd0; --dieFg:#1b1a18; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header h1{font-family:var(--display);font-weight:400;font-size:2rem;margin:0;line-height:1.1}
+header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
+.yr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.yr h2{font-family:var(--display);font-weight:400;font-size:1.6rem;margin:0}
+.season{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.ctx{margin:0;font-style:italic;font-family:var(--display);color:var(--muted)}
+.label{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{all:unset;cursor:pointer;border:1px solid var(--line);padding:10px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.opt small{color:var(--muted);font-variant-numeric:tabular-nums}
+.roll{all:unset;cursor:pointer;background:var(--accent);color:var(--card);text-align:center;padding:12px;font-weight:700;letter-spacing:.05em}
+.roll:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dice{display:flex;gap:8px;flex-wrap:wrap}
+.d{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--die);font-weight:700;font-variant-numeric:tabular-nums}
+.d.hit{background:var(--die);color:var(--dieFg)}
+.res{margin:0;font-family:var(--display);font-size:1.15rem}
+.verdict{font-weight:700}.verdict.ok{color:var(--win)}.verdict.no{color:var(--lose)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:.8rem;border:1px solid var(--line);padding:2px 8px}
+.note{color:var(--muted);font-size:.85rem;margin:0}
+</style>
+<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Vanilla de Darsburg</h1>
+    <p>Nascida em 1296 · Rural 3, Religiosa 1 · II Camponês 2B · Destreza +1</p>
+  </header>
+
+  <section class="card" aria-label="Ano de 1315">
+    <div class="yr"><h2>1315 · 19 anos</h2><span class="season">Inverno · a grande fome</span></div>
+    <p class="ctx">A chuva não parou desde a Páscoa. O centeio apodreceu no campo.</p>
+
+    <p class="label">O que você tenta?</p>
+    <div class="opts" id="opts">
+      <button class="opt" id="o1" aria-pressed="true" data-dice="3" data-ob="2">Roubar grão do celeiro do senhor <small>3 dados · Ob 2</small></button>
+      <button class="opt" id="o2" aria-pressed="false" data-dice="2" data-ob="1">Caçar na floresta com o velho caçador <small>2 dados · Ob 1</small></button>
+    </div>
+
+    <button class="roll" id="roll">Rolar</button>
+
+    <div id="out" hidden>
+      <div class="dice" id="dice"></div>
+      <p class="res"><span class="verdict" id="verdict"></span> <span id="text"></span></p>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <p class="note">Mock de teste. d10, cada dado 6+ é um sucesso. Clica de novo pra rolar outra vez.</p>
+</div>
+
+<script>
+const R={
+  o1:{ok:["Você enche um saco e some antes do sino. Ninguém pergunta de onde veio o pão.",["+3 marcas Camponês","Tag: Ladino"]],
+      no:["O filho do bailio te pega no portão. Te surram na praça diante da vila.",["Inimigo: o filho do bailio","Cicatriz"]]},
+  o2:{ok:["O velho deixa você carregar o arco. Você aprende a ficar parada uma hora inteira.",["+3 marcas Camponês","Tag: Floresta"]],
+      no:["Três dias de lama e nada. Volta com as mãos vazias e uma tosse.",["−1 Constituição este ano"]]}
+};
+let pick="o1";
+document.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+  pick=b.id;document.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+document.getElementById("roll").addEventListener("click",()=>{
+  const b=document.getElementById(pick),n=+b.dataset.dice,ob=+b.dataset.ob;
+  const rolls=Array.from({length:n},()=>1+Math.floor(Math.random()*10));
+  const s=rolls.filter(r=>r>=6).length, ok=s>=ob, r=R[pick][ok?"ok":"no"];
+  document.getElementById("dice").innerHTML=rolls.map(v=>`<span class="d${v>=6?" hit":""}">${v}</span>`).join("");
+  const v=document.getElementById("verdict");v.textContent=`${s} de ${ob}.`;v.className="verdict "+(ok?"ok":"no");
+  document.getElementById("text").textContent=r[0];
+  document.getElementById("chips").innerHTML=r[1].map(c=>`<span class="chip">${c}</span>`).join("");
+  document.getElementById("out").hidden=false;
+});
+</script>
+</body>
+</html>
