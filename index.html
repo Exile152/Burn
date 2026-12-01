@@ -3,100 +3,290 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vida em Darsburg</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<title>Burn · Crônica de Vanilla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
-/* Layout: one narrow column, a single year card like a page torn from a chronicle */
+/* World: an open chronicle on a table. Left page = who you are. Right page = this year. Iron-gall ink, red rubrics, one green. */
 :root{
-  --bg:#d9d6cc; --card:#ecebe4; --ink:#2a2824; --muted:#6d685d;
-  --line:#b9b4a6; --accent:#6e2a25; --win:#3f5b3a; --lose:#8a2f28; --die:#2a2824; --dieFg:#ecebe4;
-  --display:"IM Fell English", Georgia, serif;
-  --body:"Alegreya Sans", system-ui, sans-serif;
+  --table:#2f2c27;        /* the table under the book */
+  --paper:#ebe8df;        /* page */
+  --paper-edge:#d9d4c6;   /* page shading toward gutter */
+  --ink:#2a241d;          /* iron-gall ink */
+  --ink-soft:#5a5246;     /* faded ink for secondary text */
+  --rubric:#8e2b1f;       /* red ink, as in manuscript headings */
+  --verd:#56634b;         /* muted green, second ink */
+  --rule:#b9b1a0;
+  --f-display:"UnifrakturMaguntia", "Old English Text MT", serif;
+  --f-body:"EB Garamond", Garamond, "Times New Roman", serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#1b1a18; --card:#262421; --ink:#e3ddd0; --muted:#9a9384;
-  --line:#3d3a34; --accent:#c4766b; --win:#9bbf8f; --lose:#e08a7e; --die:#e3ddd0; --dieFg:#1b1a18; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#1b1a18; --card:#262421; --ink:#e3ddd0; --muted:#9a9384;
-  --line:#3d3a34; --accent:#c4766b; --win:#9bbf8f; --lose:#e08a7e; --die:#e3ddd0; --dieFg:#1b1a18; color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
-.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-header h1{font-family:var(--display);font-weight:400;font-size:2rem;margin:0;line-height:1.1}
-header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
-.card{background:var(--card);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
-.yr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.yr h2{font-family:var(--display);font-weight:400;font-size:1.6rem;margin:0}
-.season{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
-.ctx{margin:0;font-style:italic;font-family:var(--display);color:var(--muted)}
-.label{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opt{all:unset;cursor:pointer;border:1px solid var(--line);padding:10px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
-.opt small{color:var(--muted);font-variant-numeric:tabular-nums}
-.roll{all:unset;cursor:pointer;background:var(--accent);color:var(--card);text-align:center;padding:12px;font-weight:700;letter-spacing:.05em}
-.roll:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.dice{display:flex;gap:8px;flex-wrap:wrap}
-.d{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--die);font-weight:700;font-variant-numeric:tabular-nums}
-.d.hit{background:var(--die);color:var(--dieFg)}
-.res{margin:0;font-family:var(--display);font-size:1.15rem}
-.verdict{font-weight:700}.verdict.ok{color:var(--win)}.verdict.no{color:var(--lose)}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font-size:.8rem;border:1px solid var(--line);padding:2px 8px}
-.note{color:var(--muted);font-size:.85rem;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--table);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:18px; line-height:1.45;
+  min-height:100vh;
+  padding-block:32px;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  font-variant-numeric:oldstyle-nums;
+}
+::selection{background:var(--rubric);color:var(--paper)}
+
+/* ---------- the book ---------- */
+.book{
+  max-width:1180px; margin:0 auto;
+  display:grid; grid-template-columns:1fr 1fr;
+  filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));
+}
+.page{
+  background:var(--paper);
+  padding:48px 56px 40px;
+  position:relative;
+  min-width:0;
+  display:flex; flex-direction:column; gap:20px;
+}
+.page.left{
+  border-radius:4px 0 0 4px;
+  background:linear-gradient(to left, var(--paper-edge) 0, var(--paper) 7%, var(--paper) 100%);
+}
+.page.right{
+  border-radius:0 4px 4px 0;
+  background:linear-gradient(to right, var(--paper-edge) 0, var(--paper) 7%, var(--paper) 100%);
+}
+/* thin double frame inside each page */
+.page::before{
+  content:""; position:absolute; inset:18px;
+  border:1px solid var(--rule);
+  outline:1px solid var(--rule); outline-offset:-5px;
+  pointer-events:none;
+}
+.folio{
+  margin-top:auto; text-align:center; color:var(--ink-soft);
+  font-size:15px; letter-spacing:.08em;
+}
+
+/* ---------- type ---------- */
+h1,h2{font-family:var(--f-display); font-weight:400; margin:0; line-height:1; text-wrap:balance}
+h1{font-size:3.1rem; text-align:center}
+h2{font-size:2.5rem; text-align:center}
+.sub{text-align:center; font-style:italic; color:var(--ink-soft); margin:6px 0 0}
+h3{
+  font-family:var(--f-body); font-weight:600; font-size:.8rem;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--rubric);
+  margin:0 0 6px; border-bottom:1px solid var(--rule); padding-bottom:3px;
+}
+p{margin:0}
+.drop::first-letter{
+  font-family:var(--f-display); color:var(--rubric);
+  float:left; font-size:3.4em; line-height:.8; padding:6px 8px 0 0;
+}
+
+/* ---------- left page: the sheet ---------- */
+.attrs{display:grid; grid-template-columns:repeat(7,1fr); text-align:center; gap:2px}
+.attrs div{display:flex; flex-direction:column}
+.attrs b{font-weight:600; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft)}
+.attrs span{font-size:1.45rem; font-variant-numeric:lining-nums tabular-nums}
+.attrs i{font-style:normal; font-size:.85rem; color:var(--verd); font-variant-numeric:lining-nums}
+.path{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap}
+.path strong{font-weight:600; font-size:1.15rem}
+.path strong em{font-style:normal; color:var(--rubric); margin-right:6px}
+.path .pool{font-variant-numeric:lining-nums; color:var(--ink-soft)}
+.marks{display:flex; gap:4px; margin:6px 0 4px}
+.marks i{width:14px; height:14px; border:1px solid var(--ink); transform:rotate(45deg) scale(.75)}
+.marks i.on{background:var(--ink)}
+.desc{font-style:italic; color:var(--ink-soft)}
+ul.plain{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:2px}
+ul.plain li b{font-weight:600}
+.tags{display:flex; flex-wrap:wrap; gap:6px 14px}
+.tags span::before{content:"✠ "; color:var(--rubric)}
+
+/* ---------- right page: the year ---------- */
+.season{
+  display:flex; justify-content:center; gap:10px; align-items:center;
+  font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; color:var(--rubric); font-weight:600;
+}
+.season::before,.season::after{content:""; width:40px; border-top:1px solid var(--rubric)}
+table.opts{width:100%; border-collapse:collapse}
+table.opts caption{
+  background:var(--ink); color:var(--paper); font-weight:600; font-size:.85rem;
+  letter-spacing:.12em; text-transform:uppercase; padding:4px 8px; text-align:left;
+}
+table.opts td{padding:0; border-bottom:1px solid var(--rule)}
+table.opts tr:nth-child(even) td{background:rgba(42,36,29,.05)}
+.opt{
+  all:unset; box-sizing:border-box; width:100%; cursor:pointer;
+  display:grid; grid-template-columns:2.2rem 1fr auto; gap:10px; align-items:baseline;
+  padding:8px 8px;
+}
+.opt .n{font-family:var(--f-display); font-size:1.4rem; color:var(--rubric); text-align:center}
+.opt .t{font-size:1.05rem}
+.opt .t small{display:block; font-style:italic; color:var(--ink-soft); font-size:.9rem}
+.opt .ob{font-variant-numeric:lining-nums; color:var(--ink-soft); white-space:nowrap; font-size:.95rem}
+.opt:hover .t{text-decoration:underline; text-decoration-color:var(--rule); text-underline-offset:4px}
+.opt:focus-visible{outline:2px solid var(--rubric); outline-offset:-2px}
+.opt[aria-pressed="true"]{background:rgba(142,43,31,.10)}
+.opt[aria-pressed="true"] .t{font-weight:500}
+
+.roll{
+  all:unset; cursor:pointer; align-self:center;
+  font-family:var(--f-display); font-size:1.7rem; color:var(--paper); background:var(--rubric);
+  padding:6px 34px 10px; border-radius:2px;
+  box-shadow:0 2px 6px rgba(42,36,29,.35);
+  transition:transform .15s ease-out, box-shadow .15s ease-out;
+}
+.roll:hover{transform:translateY(-1px); box-shadow:0 4px 10px rgba(42,36,29,.35)}
+.roll:active{transform:translateY(1px); box-shadow:0 1px 3px rgba(42,36,29,.35)}
+.roll:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+
+.result{display:flex; flex-direction:column; gap:12px}
+.dice{display:flex; justify-content:center; gap:10px; flex-wrap:wrap}
+.die{
+  width:44px; height:44px; display:grid; place-items:center;
+  border:1.5px solid var(--ink); border-radius:6px;
+  font-size:1.3rem; font-weight:600; font-variant-numeric:lining-nums;
+  animation:land .45s cubic-bezier(.16,1,.3,1) both;
+}
+.die.hit{background:var(--ink); color:var(--paper)}
+.dice .die:nth-child(2){animation-delay:.07s}.dice .die:nth-child(3){animation-delay:.14s}.dice .die:nth-child(4){animation-delay:.21s}
+@keyframes land{from{transform:translateY(-10px) rotate(-12deg); filter:blur(2px)} to{transform:none; filter:none}}
+.verdict{text-align:center; font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem}
+.verdict.ok{color:var(--verd)} .verdict.no{color:var(--rubric)}
+.story{font-size:1.15rem; font-style:italic; text-align:center; max-width:34ch; margin:0 auto}
+.effects{display:flex; justify-content:center; flex-wrap:wrap; gap:6px 18px; color:var(--ink-soft)}
+.effects span::before{content:"— "}
+.hint{text-align:center; color:var(--ink-soft); font-style:italic; font-size:.95rem}
+
+@media (prefers-reduced-motion:reduce){.die{animation:none}.roll{transition:none}}
+
+/* ---------- phone: one page at a time ---------- */
+@media (max-width:820px){
+  body{padding-block:16px; font-size:17px}
+  .book{grid-template-columns:1fr; gap:14px; filter:none}
+  .page{padding:34px 26px 28px; border-radius:4px !important; background:var(--paper) !important;
+        box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .page::before{inset:10px}
+  .page.right{order:-1}
+  h1{font-size:2.5rem} h2{font-size:2.1rem}
+  .attrs{grid-template-columns:repeat(4,1fr); row-gap:10px}
+  .season::before,.season::after{display:none}
+  .opt{grid-template-columns:1.8rem 1fr}
+  .opt .ob{grid-column:2}
+}
 </style>
-<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
+<main class="book">
 
-<div class="wrap">
-  <header>
-    <h1>Vanilla de Darsburg</h1>
-    <p>Nascida em 1296 · Rural 3, Religiosa 1 · II Camponês 2B · Destreza +1</p>
-  </header>
+  <!-- LEFT PAGE: who she is -->
+  <section class="page left" aria-label="Ficha">
+    <header>
+      <h1>Vanilla</h1>
+      <p class="sub">nascida em Darsburg, no ano de 1296</p>
+    </header>
 
-  <section class="card" aria-label="Ano de 1315">
-    <div class="yr"><h2>1315 · 19 anos</h2><span class="season">Inverno · a grande fome</span></div>
-    <p class="ctx">A chuva não parou desde a Páscoa. O centeio apodreceu no campo.</p>
+    <p class="drop">Filha de camponeses numa vila de mil almas, entre o centeio e a velha mina de prata que ninguém mais desce. Aos quinze seguiu o caçador para a floresta; aos dezenove, a fome chegou.</p>
 
-    <p class="label">O que você tenta?</p>
-    <div class="opts" id="opts">
-      <button class="opt" id="o1" aria-pressed="true" data-dice="3" data-ob="2">Roubar grão do celeiro do senhor <small>3 dados · Ob 2</small></button>
-      <button class="opt" id="o2" aria-pressed="false" data-dice="2" data-ob="1">Caçar na floresta com o velho caçador <small>2 dados · Ob 1</small></button>
+    <div>
+      <h3>Atributos</h3>
+      <div class="attrs">
+        <div><b>For</b><span>7</span><i>+0</i></div>
+        <div><b>Des</b><span>9</span><i>+1</i></div>
+        <div><b>Con</b><span>8</span><i>+0</i></div>
+        <div><b>Car</b><span>5</span><i>−1</i></div>
+        <div><b>Per</b><span>10</span><i>+1</i></div>
+        <div><b>Von</b><span>9</span><i>+1</i></div>
+        <div><b>Edu</b><span>3</span><i>−1</i></div>
+      </div>
     </div>
+
+    <div>
+      <h3>Caminhos</h3>
+      <div class="path"><strong><em>II</em>Camponês</strong><span class="pool">2 dados · 6+</span></div>
+      <div class="marks" aria-label="4 de 10 marcas"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="desc">rural, braçal, aprendeu fazendo</p>
+    </div>
+
+    <div>
+      <h3>Marcas da vida</h3>
+      <div class="tags"><span>Lenhador</span><span>Floresta</span></div>
+    </div>
+
+    <div>
+      <h3>Gente</h3>
+      <ul class="plain">
+        <li><b>O velho caçador</b>, que a ensinou a esperar</li>
+      </ul>
+    </div>
+
+    <p class="folio">Ars restantes: 1</p>
+  </section>
+
+  <!-- RIGHT PAGE: this year -->
+  <section class="page right" aria-label="O ano">
+    <header>
+      <h2>Anno 1315</h2>
+      <p class="sub">dezenove anos</p>
+    </header>
+    <p class="season">Inverno · a grande fome</p>
+
+    <p>A chuva não parou desde a Páscoa. O centeio apodreceu em pé, e o celeiro do senhor é o único lugar da vila que ainda cheira a pão.</p>
+
+    <table class="opts">
+      <caption>O que você tenta?</caption>
+      <tbody>
+        <tr><td><button class="opt" id="o1" aria-pressed="true" data-dice="2" data-ob="2">
+          <span class="n">1</span><span class="t">Roubar grão do celeiro do senhor<small>Destreza · proibido</small></span><span class="ob">3 dados · Ob 2</span>
+        </button></td></tr>
+        <tr><td><button class="opt" id="o2" aria-pressed="false" data-dice="3" data-ob="1">
+          <span class="n">2</span><span class="t">Caçar na floresta com o velho<small>Percepção · no caminho</small></span><span class="ob">3 dados · Ob 1</span>
+        </button></td></tr>
+        <tr><td><button class="opt" id="o3" aria-pressed="false" data-dice="2" data-ob="2">
+          <span class="n">3</span><span class="t">Pedir esmola na porta da igreja<small>Carisma · fora do caminho</small></span><span class="ob">1 dado · Ob 1</span>
+        </button></td></tr>
+      </tbody>
+    </table>
 
     <button class="roll" id="roll">Rolar</button>
 
-    <div id="out" hidden>
-      <div class="dice" id="dice"></div>
-      <p class="res"><span class="verdict" id="verdict"></span> <span id="text"></span></p>
-      <div class="chips" id="chips"></div>
+    <div class="result" id="result" aria-live="polite">
+      <p class="hint">Escolha uma linha da tabela e role os dados.</p>
     </div>
+
+    <p class="folio">— 1315 —</p>
   </section>
 
-  <p class="note">Mock de teste. d10, cada dado 6+ é um sucesso. Clica de novo pra rolar outra vez.</p>
-</div>
+</main>
 
 <script>
-const R={
-  o1:{ok:["Você enche um saco e some antes do sino. Ninguém pergunta de onde veio o pão.",["+3 marcas Camponês","Tag: Ladino"]],
-      no:["O filho do bailio te pega no portão. Te surram na praça diante da vila.",["Inimigo: o filho do bailio","Cicatriz"]]},
-  o2:{ok:["O velho deixa você carregar o arco. Você aprende a ficar parada uma hora inteira.",["+3 marcas Camponês","Tag: Floresta"]],
-      no:["Três dias de lama e nada. Volta com as mãos vazias e uma tosse.",["−1 Constituição este ano"]]}
+const OPTS = {
+  o1:{dice:3, ob:2,
+      ok:["Você enche um saco e some antes do sino. Ninguém pergunta de onde veio o pão.", ["+3 marcas em Camponês","marca: Ladina"]],
+      no:["O filho do bailio te pega no portão. Te surram na praça, diante da vila inteira.", ["Inimigo: o filho do bailio","Cicatriz"]]},
+  o2:{dice:3, ob:1,
+      ok:["Três dias de lama até o cervo cair. O velho deixa você levar o coração para casa.", ["+3 marcas em Camponês","Gente: o velho caçador (aliado)"]],
+      no:["Nada na floresta além de outros famintos. Você volta com as mãos vazias e uma tosse.", ["−1 Constituição este ano"]]},
+  o3:{dice:1, ob:1,
+      ok:["O padre te reconhece da missa e te dá metade do próprio pão.", ["Gente: o padre (contato)"]],
+      no:["A fila da esmola é maior que a vila. Você aprende o que é vergonha.", ["marca: Mendiga (porta aberta)"]]}
 };
-let pick="o1";
-document.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
-  pick=b.id;document.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
-document.getElementById("roll").addEventListener("click",()=>{
-  const b=document.getElementById(pick),n=+b.dataset.dice,ob=+b.dataset.ob;
-  const rolls=Array.from({length:n},()=>1+Math.floor(Math.random()*10));
-  const s=rolls.filter(r=>r>=6).length, ok=s>=ob, r=R[pick][ok?"ok":"no"];
-  document.getElementById("dice").innerHTML=rolls.map(v=>`<span class="d${v>=6?" hit":""}">${v}</span>`).join("");
-  const v=document.getElementById("verdict");v.textContent=`${s} de ${ob}.`;v.className="verdict "+(ok?"ok":"no");
-  document.getElementById("text").textContent=r[0];
-  document.getElementById("chips").innerHTML=r[1].map(c=>`<span class="chip">${c}</span>`).join("");
-  document.getElementById("out").hidden=false;
+let pick = "o1";
+document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+  pick = b.id;
+  document.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x === b));
+}));
+document.getElementById("roll").addEventListener("click", () => {
+  const o = OPTS[pick];
+  const rolls = Array.from({length:o.dice}, () => 1 + Math.floor(Math.random()*10));
+  const s = rolls.filter(r => r >= 6).length, ok = s >= o.ob, [txt, fx] = o[ok ? "ok" : "no"];
+  document.getElementById("result").innerHTML =
+    `<div class="dice">${rolls.map(v => `<span class="die${v>=6?" hit":""}">${v}</span>`).join("")}</div>
+     <p class="verdict ${ok?"ok":"no"}">${s} ${s===1?"sucesso":"sucessos"} contra Ob ${o.ob}</p>
+     <p class="story">${txt}</p>
+     <div class="effects">${fx.map(f => `<span>${f}</span>`).join("")}</div>`;
 });
 </script>
 </body>
